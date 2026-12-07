@@ -1,0 +1,27 @@
+<div class="page-header">
+  <div>
+    <h1>Reservations</h1>
+    <p>Members waiting for a book title</p>
+  </div>
+  <a routerLink="/reservations/new" class="btn btn-primary">+ New Reservation</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <div class="filter-bar">
+    <select class="form-select" [(ngModel)]="status" (ngModelChange)="load()">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+  </div>
+  <app-data-table [columns]="columns" [rows]="reservations()" [loading]="loading()" emptyText="No reservations found">
+    <ng-template #actions let-row>
+      @if (row.reservationStatus === 'ACTIVE') {
+        <a routerLink="/issue" [queryParams]="{ memberId: row.member.memberId, bookId: row.book.bookId }" class="btn btn-sm btn-outline-primary me-1">Issue</a>
+        <button class="btn btn-sm btn-outline-secondary me-1" (click)="cancel(row)">Cancel</button>
+      }
+      <button class="btn btn-sm btn-outline-danger" (click)="remove(row)">Delete</button>
+    </ng-template>
+  </app-data-table>
+</div>

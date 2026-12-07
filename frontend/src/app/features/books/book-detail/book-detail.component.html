@@ -1,0 +1,53 @@
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+@if (loading()) { <div class="text-center py-5"><div class="spinner-border text-primary"></div></div> }
+
+@if (book(); as b) {
+  <div class="page-header">
+    <div>
+      <h1>{{ b.title }}</h1>
+      <p>by {{ b.authorName }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a [routerLink]="['/books', b.bookId, 'edit']" class="btn btn-outline-secondary">Edit</a>
+      <a routerLink="/copies/new" [queryParams]="{ bookId: b.bookId }" class="btn btn-outline-primary">+ Add Copy</a>
+      <a routerLink="/reservations/new" [queryParams]="{ bookId: b.bookId }" class="btn btn-outline-primary">Reserve</a>
+      @if (available() > 0) {
+        <a routerLink="/issue" [queryParams]="{ bookId: b.bookId }" class="btn btn-primary">Issue</a>
+      }
+      <button class="btn btn-outline-danger" (click)="remove()">Delete</button>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header">Details</div>
+        <div class="card-body">
+          <dl class="detail-list">
+            <dt>ISBN</dt><dd>{{ b.isbn }}</dd>
+            <dt>Publisher</dt><dd>{{ b.publisher || '—' }}</dd>
+            <dt>Category</dt><dd>{{ b.category || '—' }}</dd>
+            <dt>Year</dt><dd>{{ b.publicationYear || '—' }}</dd>
+            <dt>Copies</dt><dd>{{ copies().length }}</dd>
+            <dt>Available</dt>
+            <dd><span class="badge" [class.text-bg-success]="available() > 0" [class.text-bg-danger]="available() === 0">{{ available() }} available</span></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="card mb-3">
+        <div class="card-header">Copies</div>
+        <app-data-table [columns]="copyColumns" [rows]="copies()" emptyText="No copies yet. Add one.">
+          <ng-template #actions let-row>
+            <a [routerLink]="['/copies', row.copyId, 'edit']" class="btn btn-sm btn-outline-secondary">Edit</a>
+          </ng-template>
+        </app-data-table>
+      </div>
+      <div class="card">
+        <div class="card-header">Reservation History</div>
+        <app-data-table [columns]="reservationColumns" [rows]="reservations()" emptyText="No reservations for this title" />
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,28 @@
+<div class="page-header">
+  <div>
+    <h1>Book Copies</h1>
+    <p>Physical inventory of every title</p>
+  </div>
+  <a routerLink="/copies/new" [queryParams]="{ bookId: bookId }" class="btn btn-primary">+ Add Copy</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <div class="filter-bar">
+    <select class="form-select" [(ngModel)]="bookId" (ngModelChange)="load()">
+      <option [ngValue]="null">All books</option>
+      @for (b of books(); track b.bookId) { <option [ngValue]="b.bookId">{{ b.title }}</option> }
+    </select>
+    <select class="form-select" [(ngModel)]="status" (ngModelChange)="load()">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+  </div>
+  <app-data-table [columns]="columns" [rows]="copies()" [loading]="loading()" emptyText="No copies found">
+    <ng-template #actions let-row>
+      <a [routerLink]="['/copies', row.copyId, 'edit']" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+      <button class="btn btn-sm btn-outline-danger" (click)="remove(row)">Delete</button>
+    </ng-template>
+  </app-data-table>
+</div>

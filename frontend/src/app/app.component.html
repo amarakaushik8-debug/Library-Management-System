@@ -1,0 +1,10 @@
+<app-navbar (menuToggle)="menuOpen.set(!menuOpen())" />
+<div class="app-body">
+  <app-sidebar [open]="menuOpen()" (navigate)="menuOpen.set(false)" />
+  @if (menuOpen()) { <div class="sidebar-backdrop d-lg-none" (click)="menuOpen.set(false)"></div> }
+  <main class="app-content">
+    <router-outlet />
+  </main>
+</div>
+<app-confirm-dialog />
+<app-toast />

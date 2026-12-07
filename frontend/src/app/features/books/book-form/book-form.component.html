@@ -1,0 +1,58 @@
+<div class="page-header">
+  <div>
+    <h1>{{ id() ? 'Edit Book' : 'Add Book' }}</h1>
+    <p>Catalogue information for a book title</p>
+  </div>
+  <a routerLink="/books" class="btn btn-outline-secondary">Back to catalogue</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">ISBN <span class="req">*</span></label>
+            <input class="form-control" formControlName="isbn" placeholder="10 or 13 digits" [class.is-invalid]="err('isbn','ISBN')" />
+            <div class="invalid-feedback">{{ err('isbn', 'ISBN') }}</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Title <span class="req">*</span></label>
+            <input class="form-control" formControlName="title" [class.is-invalid]="err('title','Title')" />
+            <div class="invalid-feedback">{{ err('title', 'Title') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Author(s) <span class="req">*</span></label>
+            <input class="form-control" formControlName="authorName" placeholder="e.g. Robert C. Martin" [class.is-invalid]="err('authorName','Author name')" />
+            <div class="invalid-feedback">{{ err('authorName', 'Author name') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Publisher</label>
+            <input class="form-control" formControlName="publisher" [class.is-invalid]="err('publisher','Publisher')" />
+            <div class="invalid-feedback">{{ err('publisher', 'Publisher') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <input class="form-control" formControlName="category" placeholder="e.g. Programming" [class.is-invalid]="err('category','Category')" />
+            <div class="invalid-feedback">{{ err('category', 'Category') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Publication Year</label>
+            <input type="number" class="form-control" formControlName="publicationYear" [class.is-invalid]="err('publicationYear','Publication year')" />
+            <div class="invalid-feedback">{{ err('publicationYear', 'Publication year') }}</div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Save Book
+          </button>
+          <a routerLink="/books" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

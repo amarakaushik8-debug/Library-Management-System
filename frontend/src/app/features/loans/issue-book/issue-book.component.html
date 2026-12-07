@@ -1,0 +1,85 @@
+<div class="page-header">
+  <div>
+    <h1>Issue Book</h1>
+    <p>Only ACTIVE members and AVAILABLE copies are listed</p>
+  </div>
+  <a routerLink="/return" class="btn btn-outline-secondary">Go to Return Book</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+        @if (loading()) {
+          <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="issue()" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Member <span class="req">*</span></label>
+              <select class="form-select" formControlName="memberId" [class.is-invalid]="err('memberId','Member')">
+                <option [ngValue]="null" disabled>Select an active member</option>
+                @for (m of members(); track m.memberId) { <option [ngValue]="m.memberId">{{ m.fullName }} ({{ m.membershipNumber }})</option> }
+              </select>
+              <div class="invalid-feedback">{{ err('memberId', 'Member') }}</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Filter by title</label>
+              <select class="form-select" [ngModel]="bookFilter()" (ngModelChange)="setBookFilter($event)" [ngModelOptions]="{ standalone: true }">
+                <option [ngValue]="null">All titles with available copies</option>
+                @for (t of titles(); track t.bookId) { <option [ngValue]="t.bookId">{{ t.title }}</option> }
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Copy <span class="req">*</span></label>
+              <select class="form-select" formControlName="copyId" [class.is-invalid]="err('copyId','Copy')">
+                <option [ngValue]="null" disabled>Select an available copy</option>
+                @for (c of filteredCopies(); track c.copyId) {
+                  <option [ngValue]="c.copyId">{{ c.accessionNumber }} — {{ c.book.title }} (shelf {{ c.shelfLocation || '?' }})</option>
+                }
+              </select>
+              <div class="invalid-feedback">{{ err('copyId', 'Copy') }}</div>
+              @if (filteredCopies().length === 0) { <div class="form-text text-danger">No available copies. You can create a reservation instead.</div> }
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Due Date <span class="req">*</span></label>
+              <input type="date" class="form-control" formControlName="dueDate" [min]="minDate" [class.is-invalid]="err('dueDate','Due date')" />
+              <div class="invalid-feedback">{{ err('dueDate', 'Due date') }}</div>
+              <div class="form-text">Default loan period is 14 days.</div>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+              @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Issue Book
+            </button>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    @if (lastLoan(); as l) {
+      <div class="card border-success">
+        <div class="card-header text-success">✓ Book issued</div>
+        <div class="card-body">
+          <dl class="detail-list">
+            <dt>Loan No.</dt><dd>{{ l.loanNumber }}</dd>
+            <dt>Book</dt><dd>{{ l.copy.book.title }}</dd>
+            <dt>Copy</dt><dd>{{ l.copy.accessionNumber }} ({{ l.copy.copyStatus }})</dd>
+            <dt>Member</dt><dd>{{ l.member.fullName }}</dd>
+            <dt>Issued</dt><dd>{{ l.issueDate | date: 'dd MMM yyyy' }}</dd>
+            <dt>Due</dt><dd>{{ l.dueDate | date: 'dd MMM yyyy' }}</dd>
+          </dl>
+        </div>
+      </div>
+    } @else {
+      <div class="card"><div class="card-body text-muted small">
+        <strong>Rules</strong>
+        <ul class="mb-0 mt-2">
+          <li>Only ACTIVE members can borrow.</li>
+          <li>Only AVAILABLE copies can be issued.</li>
+          <li>A copy can have only one active loan.</li>
+          <li>Issuing to a member who reserved the title marks the reservation FULFILLED.</li>
+        </ul>
+      </div></div>
+    }
+  </div>
+</div>

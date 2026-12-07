@@ -1,0 +1,27 @@
+<div class="page-header">
+  <div>
+    <h1>Members</h1>
+    <p>Registration and membership status</p>
+  </div>
+  <a routerLink="/members/new" class="btn btn-primary">+ Register Member</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <form class="filter-bar" (ngSubmit)="load()">
+    <input class="form-control" name="search" [(ngModel)]="search" placeholder="Name, email or membership no." />
+    <select class="form-select" name="status" [(ngModel)]="status" (change)="load()">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+    </select>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <app-data-table [columns]="columns" [rows]="members()" [loading]="loading()" emptyText="No members found">
+    <ng-template #actions let-row>
+      <a [routerLink]="['/members', row.memberId]" class="btn btn-sm btn-outline-primary me-1">View</a>
+      <a [routerLink]="['/members', row.memberId, 'edit']" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+      <button class="btn btn-sm btn-outline-danger" (click)="remove(row)">Delete</button>
+    </ng-template>
+  </app-data-table>
+</div>

@@ -1,0 +1,56 @@
+<div class="page-header">
+  <div>
+    <h1>New Reservation</h1>
+    <p>Reserve a title for an active member</p>
+  </div>
+  <a routerLink="/reservations" class="btn btn-outline-secondary">Back to reservations</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+    @if (loading()) {
+      <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Book <span class="req">*</span></label>
+            <select class="form-select" formControlName="bookId" [class.is-invalid]="err('bookId','Book')">
+              <option [ngValue]="null" disabled>Select a book</option>
+              @for (b of books(); track b.bookId) { <option [ngValue]="b.bookId">{{ b.title }} — {{ b.authorName }}</option> }
+            </select>
+            <div class="invalid-feedback">{{ err('bookId', 'Book') }}</div>
+            @if (form.value.bookId) {
+              @if (availableForSelected() > 0) {
+                <div class="form-text text-success">{{ availableForSelected() }} copy/copies available now. You could issue directly.</div>
+              } @else {
+                <div class="form-text text-warning">No copies available. A reservation is recommended.</div>
+              }
+            }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Member <span class="req">*</span></label>
+            <select class="form-select" formControlName="memberId" [class.is-invalid]="err('memberId','Member')">
+              <option [ngValue]="null" disabled>Select an active member</option>
+              @for (m of members(); track m.memberId) { <option [ngValue]="m.memberId">{{ m.fullName }} ({{ m.membershipNumber }})</option> }
+            </select>
+            <div class="invalid-feedback">{{ err('memberId', 'Member') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Expiry Date <span class="req">*</span></label>
+            <input type="date" class="form-control" formControlName="expiryDate" [min]="minDate" [class.is-invalid]="err('expiryDate','Expiry date')" />
+            <div class="invalid-feedback">{{ err('expiryDate', 'Expiry date') }}</div>
+            <div class="form-text">Default hold period is 7 days.</div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Create Reservation
+          </button>
+          <a routerLink="/reservations" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

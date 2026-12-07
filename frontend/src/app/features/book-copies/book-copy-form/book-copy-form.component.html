@@ -1,0 +1,59 @@
+<div class="page-header">
+  <div>
+    <h1>{{ id() ? 'Edit Copy' : 'Add Copy' }}</h1>
+    <p>A physical copy of a catalogued book</p>
+  </div>
+  <a routerLink="/copies" class="btn btn-outline-secondary">Back to copies</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+@if (isIssued()) { <div class="alert alert-info">This copy is currently on loan. Status and book can change only through Return Book.</div> }
+
+<div class="card">
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Book <span class="req">*</span></label>
+            <select class="form-select" formControlName="bookId" [class.is-invalid]="err('bookId','Book')">
+              <option [ngValue]="null" disabled>Select a book</option>
+              @for (b of books(); track b.bookId) { <option [ngValue]="b.bookId">{{ b.title }} — {{ b.authorName }}</option> }
+            </select>
+            <div class="invalid-feedback">{{ err('bookId', 'Book') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Accession Number <span class="req">*</span></label>
+            <input class="form-control" formControlName="accessionNumber" placeholder="e.g. ACC-0010" [class.is-invalid]="err('accessionNumber','Accession number')" />
+            <div class="invalid-feedback">{{ err('accessionNumber', 'Accession number') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Shelf Location</label>
+            <input class="form-control" formControlName="shelfLocation" placeholder="e.g. A1-03" [class.is-invalid]="err('shelfLocation','Shelf location')" />
+            <div class="invalid-feedback">{{ err('shelfLocation', 'Shelf location') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status <span class="req">*</span></label>
+            <select class="form-select" formControlName="copyStatus">
+              @if (isIssued()) { <option value="ISSUED">ISSUED</option> }
+              @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Condition Notes</label>
+            <textarea class="form-control" rows="2" formControlName="conditionNotes" [class.is-invalid]="err('conditionNotes','Condition notes')"></textarea>
+            <div class="invalid-feedback">{{ err('conditionNotes', 'Condition notes') }}</div>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Save Copy
+          </button>
+          <a routerLink="/copies" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

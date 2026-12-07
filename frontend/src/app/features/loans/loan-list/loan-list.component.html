@@ -1,0 +1,34 @@
+<div class="page-header">
+  <div>
+    <h1>{{ overdue() ? 'Overdue Loans' : 'All Loans' }}</h1>
+    <p>{{ overdue() ? 'Books not returned by their due date' : 'Complete loan history' }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" (click)="load()">Refresh</button>
+    <a routerLink="/issue" class="btn btn-primary">Issue Book</a>
+  </div>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  @if (!overdue()) {
+    <div class="filter-bar">
+      <select class="form-select" [(ngModel)]="status" (ngModelChange)="load()">
+        <option value="">All statuses</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+    </div>
+  }
+  <app-data-table [columns]="overdue() ? overdueColumns : allColumns" [rows]="loans()" [loading]="loading()"
+                  [emptyText]="overdue() ? 'No overdue loans' : 'No loans found'">
+    <ng-template #actions let-row>
+      @if (row.loanStatus === 'RETURNED') {
+        <button class="btn btn-sm btn-outline-danger" (click)="remove(row)">Delete</button>
+      } @else {
+        <a routerLink="/return" class="btn btn-sm btn-outline-primary me-1">Return</a>
+        <a [routerLink]="['/members', row.member.memberId]" class="btn btn-sm btn-outline-secondary">Member</a>
+      }
+    </ng-template>
+  </app-data-table>
+</div>

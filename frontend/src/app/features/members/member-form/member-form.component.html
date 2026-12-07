@@ -1,0 +1,59 @@
+<div class="page-header">
+  <div>
+    <h1>{{ id() ? 'Edit Member' : 'Register Member' }}</h1>
+    <p>Member profile and membership status</p>
+  </div>
+  <a routerLink="/members" class="btn btn-outline-secondary">Back to members</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <div class="card-body">
+    @if (loading()) {
+      <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Membership Number <span class="req">*</span></label>
+            <input class="form-control" formControlName="membershipNumber" placeholder="e.g. MEM-1005" [class.is-invalid]="err('membershipNumber','Membership number')" />
+            <div class="invalid-feedback">{{ err('membershipNumber', 'Membership number') }}</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Full Name <span class="req">*</span></label>
+            <input class="form-control" formControlName="fullName" [class.is-invalid]="err('fullName','Full name')" />
+            <div class="invalid-feedback">{{ err('fullName', 'Full name') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email <span class="req">*</span></label>
+            <input type="email" class="form-control" formControlName="email" [class.is-invalid]="err('email','Email')" />
+            <div class="invalid-feedback">{{ err('email', 'Email') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input class="form-control" formControlName="phone" placeholder="10 digits" [class.is-invalid]="err('phone','Phone')" />
+            <div class="invalid-feedback">{{ err('phone', 'Phone') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Join Date <span class="req">*</span></label>
+            <input type="date" class="form-control" formControlName="joinDate" [max]="maxDate" [class.is-invalid]="err('joinDate','Join date')" />
+            <div class="invalid-feedback">{{ err('joinDate', 'Join date') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status <span class="req">*</span></label>
+            <select class="form-select" formControlName="memberStatus">
+              @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+            </select>
+          </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Save Member
+          </button>
+          <a routerLink="/members" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    }
+  </div>
+</div>

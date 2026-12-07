@@ -1,0 +1,24 @@
+<div class="page-header">
+  <div>
+    <h1>Book Catalogue</h1>
+    <p>Search by title, author, ISBN or category</p>
+  </div>
+  <a routerLink="/books/new" class="btn btn-primary">+ Add Book</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <form class="filter-bar" (ngSubmit)="load()">
+    <input class="form-control" name="search" [(ngModel)]="search" placeholder="Search books..." />
+    <button class="btn btn-primary" type="submit">Search</button>
+    @if (search) { <button class="btn btn-outline-secondary" type="button" (click)="clear()">Clear</button> }
+  </form>
+  <app-data-table [columns]="columns" [rows]="books()" [loading]="loading()" emptyText="No books found">
+    <ng-template #actions let-row>
+      <a [routerLink]="['/books', row.bookId]" class="btn btn-sm btn-outline-primary me-1">View</a>
+      <a [routerLink]="['/books', row.bookId, 'edit']" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+      <button class="btn btn-sm btn-outline-danger" (click)="remove(row)">Delete</button>
+    </ng-template>
+  </app-data-table>
+</div>

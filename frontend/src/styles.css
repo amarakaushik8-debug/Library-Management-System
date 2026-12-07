@@ -1,0 +1,58 @@
+/* ===== Design system: colours, layout, cards. Bootstrap provides the base components. ===== */
+:root {
+  --navbar-h: 56px;
+  --sidebar-w: 230px;
+  --brand: #1e3a5f;
+  --brand-2: #2f6fb0;
+  --bg: #f4f6fa;
+  --bs-primary: #2f6fb0;
+  --bs-primary-rgb: 47, 111, 176;
+  --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { background: var(--bg); color: #1f2933; }
+.btn-primary { --bs-btn-bg: var(--brand-2); --bs-btn-border-color: var(--brand-2); --bs-btn-hover-bg: var(--brand); --bs-btn-hover-border-color: var(--brand); }
+
+/* Navbar */
+.app-navbar { position: sticky; top: 0; z-index: 1030; height: var(--navbar-h); display: flex; align-items: center;
+  padding: 0 1.25rem; background: var(--brand); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.app-navbar .brand { font-weight: 600; font-size: 1.1rem; letter-spacing: .2px; }
+
+/* Sidebar */
+.app-sidebar { width: var(--sidebar-w); flex-shrink: 0; background: #fff; border-right: 1px solid #e3e8ef; padding: 1rem .75rem;
+  position: sticky; top: var(--navbar-h); height: calc(100vh - var(--navbar-h)); overflow-y: auto; }
+.app-sidebar .nav-group { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: #8a94a6; margin: 1rem .5rem .35rem; }
+.app-sidebar .nav-group:first-child { margin-top: 0; }
+.app-sidebar a { display: block; padding: .5rem .75rem; border-radius: .5rem; color: #3b4758; text-decoration: none; font-size: .95rem; }
+.app-sidebar a:hover { background: #eef3fa; }
+.app-sidebar a.active { background: var(--brand-2); color: #fff; }
+@media (max-width: 991.98px) {
+  .app-sidebar { position: fixed; left: 0; z-index: 1025; transform: translateX(-100%); transition: transform .2s; }
+  .app-sidebar.open { transform: translateX(0); box-shadow: 4px 0 12px rgba(0,0,0,.15); }
+}
+
+/* Page layout */
+.page-header { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.page-header h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
+.page-header p { margin: .15rem 0 0; color: #6b7685; font-size: .9rem; }
+.card { border: 1px solid #e3e8ef; border-radius: .75rem; box-shadow: 0 1px 3px rgba(16,24,40,.05); }
+.card-header { background: #fff; font-weight: 600; border-bottom: 1px solid #e3e8ef; border-radius: .75rem .75rem 0 0 !important; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7685; font-weight: 600; background: #f8fafc; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: .5rem; padding: 1rem; border-bottom: 1px solid #e3e8ef; }
+.filter-bar .form-control, .filter-bar .form-select { max-width: 280px; }
+
+/* Stat cards */
+.stat-card { padding: 1.1rem 1.25rem; border-left: 4px solid var(--brand-2); height: 100%; }
+.stat-card .label { font-size: .8rem; color: #6b7685; text-transform: uppercase; letter-spacing: .05em; }
+.stat-card .value { font-size: 1.9rem; font-weight: 700; line-height: 1.2; }
+.stat-card.success { border-left-color: #198754; } .stat-card.danger { border-left-color: #dc3545; }
+.stat-card.warning { border-left-color: #f0ad4e; } .stat-card.info { border-left-color: #0dcaf0; }
+
+/* Detail lists */
+.detail-list { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.25rem; margin: 0; }
+.detail-list dt { color: #6b7685; font-weight: 500; }
+.detail-list dd { margin: 0; }
+
+/* Toasts */
+.toast-stack { position: fixed; top: calc(var(--navbar-h) + 12px); right: 16px; z-index: 1080; width: min(380px, calc(100vw - 32px)); }
+
+.form-label .req { color: #dc3545; }

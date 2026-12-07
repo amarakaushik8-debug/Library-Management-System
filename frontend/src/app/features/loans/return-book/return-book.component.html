@@ -1,0 +1,52 @@
+<div class="page-header">
+  <div>
+    <h1>Return Book</h1>
+    <p>All books currently on loan (active and overdue)</p>
+  </div>
+  <a routerLink="/issue" class="btn btn-outline-secondary">Go to Issue Book</a>
+</div>
+
+@if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+
+<div class="card">
+  <div class="filter-bar">
+    <input class="form-control" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Search loan no., member, copy or title" />
+  </div>
+  <app-data-table [columns]="columns" [rows]="filtered()" [loading]="loading()" emptyText="No books are on loan">
+    <ng-template #actions let-row>
+      <button class="btn btn-sm btn-primary me-1" (click)="openReturn(row)">Return</button>
+      <button class="btn btn-sm btn-outline-secondary" (click)="renew(row)">Renew</button>
+    </ng-template>
+  </app-data-table>
+</div>
+
+@if (returning(); as l) {
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Return {{ l.copy.accessionNumber }}</h5>
+          <button type="button" class="btn-close" (click)="returning.set(null)"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-3">"{{ l.copy.book.title }}" borrowed by <strong>{{ l.member.fullName }}</strong>
+            @if (l.loanStatus === 'OVERDUE') { <span class="badge text-bg-danger ms-1">OVERDUE</span> }
+          </p>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="damaged" [(ngModel)]="damaged" />
+            <label class="form-check-label" for="damaged">Copy is damaged (send to MAINTENANCE)</label>
+          </div>
+          <label class="form-label">Condition notes @if (damaged) { <span class="req">*</span> }</label>
+          <textarea class="form-control" rows="2" maxlength="500" [(ngModel)]="notes" placeholder="e.g. Cover torn"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" (click)="returning.set(null)">Cancel</button>
+          <button class="btn btn-primary" [disabled]="saving()" (click)="submitReturn()">
+            @if (saving()) { <span class="spinner-border spinner-border-sm me-1"></span> } Confirm Return
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
